@@ -31,10 +31,15 @@ style = "Regular"
 [keyboard]
 bindings = [
   # clears the screen even if characters have already been input
+  # ~Alt (not in the alternate screen) keeps this out of full-screen TUIs: the
+  # payload is typed into whatever owns the pty, so in pi it would wipe the
+  # editor draft and submit "echo -e" as a prompt (and alt+k is pi's
+  # tui.select.up); it also goes quiet in vim/less/htop and at a shell prompt
+  # inside tmux, which takes the outer alt screen.
   # linux
-  { key = "K", mods = "Alt", chars = "\u0015 echo -e \"\\033c\"\r" },
+  { key = "K", mods = "Alt", chars = "\u0015 echo -e \"\\033c\"\r", mode = "~Alt" },
   # mac 
-  { key = "K", mods = "Command", chars = "\u0015 echo -e \"\\033c\"\r" },
+  { key = "K", mods = "Command", chars = "\u0015 echo -e \"\\033c\"\r", mode = "~Alt" },
   { key = "J", mods = "Control|Shift", action = "ScrollLineDown" },
   # force explicit CSI-u encoding for Shift+Enter: tmux cannot negotiate the
   # kitty protocol with alacritty, which otherwise degrades this to plain \r
