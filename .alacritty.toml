@@ -43,6 +43,10 @@ bindings = [
   # force explicit CSI-u encoding for Shift+Enter: tmux cannot negotiate the
   # kitty protocol with alacritty, which otherwise degrades this to plain \r
   { key = "Return", mods = "Shift", chars = "\u001b[13;2u" },
+  # Conflict: pi's model-list-jump extension uses these same chords for
+  # five-row /model navigation. Alacritty consumes them before pi sees them.
+  { key = "J", mods = "Control|Shift", action = "ScrollLineDown" },
+  { key = "K", mods = "Control|Shift", action = "ScrollLineUp" },
   { key = "J", mods = "Control", action = "ScrollPageDown", mode = "~AppCursor|~AppKeypad|~Alt" },
   { key = "K", mods = "Control", action = "ScrollPageUp", mode = "~AppCursor|~AppKeypad|~Alt" },
   { key = "A", mode = "Vi|~Search", action = "First" },
