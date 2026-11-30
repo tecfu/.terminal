@@ -44,9 +44,11 @@ bindings = [
   # kitty protocol with alacritty, which otherwise degrades this to plain \r
   { key = "Return", mods = "Shift", chars = "\u001b[13;2u" },
   # Conflict: pi's model-list-jump extension uses these same chords for
-  # five-row /model navigation. Alacritty consumes them before pi sees them.
-  { key = "J", mods = "Control|Shift", action = "ScrollLineDown" },
-  { key = "K", mods = "Control|Shift", action = "ScrollLineUp" },
+  # five-row /model navigation. `mode = "~Kitty"` defers the chord to any
+  # application that negotiated the Kitty keyboard protocol (pi does), so pi
+  # receives Ctrl+Shift+J/K while a plain shell still scrolls one line.
+  { key = "J", mods = "Control|Shift", action = "ScrollLineDown", mode = "~Kitty" },
+  { key = "K", mods = "Control|Shift", action = "ScrollLineUp", mode = "~Kitty" },
   { key = "J", mods = "Control", action = "ScrollPageDown", mode = "~AppCursor|~AppKeypad|~Alt" },
   { key = "K", mods = "Control", action = "ScrollPageUp", mode = "~AppCursor|~AppKeypad|~Alt" },
   { key = "A", mode = "Vi|~Search", action = "First" },
