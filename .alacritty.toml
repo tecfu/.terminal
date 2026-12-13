@@ -55,6 +55,14 @@ bindings = [
   { key = "A", mode = "Vi|~Search", action = "First" },
   { key = "Semicolon", mode = "Vi|~Search", action = "Last" },
   { key = "Y", mode = "Vi|~Search", action = "Copy" },
+  # `f` in Vi mode: on the primary screen (~Alt, i.e. no full-screen TUI) it
+  # starts hyperlink hints (see [[hints.enabled]] below) instead of the
+  # default InlineSearchForward, so this None binding shadows that default
+  # there; on the alt screen the stock inline search is re-added explicitly.
+  # ~Search keeps both out of `/`/`?` search input, where `f` is just a query
+  # character. Shift+F (InlineSearchBackward) is untouched in both screens.
+  { key = "F", mode = "Vi|~Alt|~Search", action = "None" },
+  { key = "F", mode = "Vi|Alt|~Search", action = "InlineSearchForward" },
   { key = "Up", mods = "Control|Shift", action = "ScrollLineUp" },
   { key = "Down", mods = "Control|Shift", action = "ScrollLineDown" },
   { key = 'T', mods = 'Control|Command', action = 'SpawnNewInstance' },
@@ -75,3 +83,22 @@ program = "/bin/bash"
 # Remaps option key to alt key in MacOS
 [window]
 option_as_alt = "Both"
+
+# Hyperlink hints, triggered only by `f` in Vi-mode NORMAL on the primary
+# screen: Vi (~Search excludes search input) + ~Alt (alt screen = a TUI owns
+# the pty: vim/less/htop/pi, or any shell inside tmux). Selecting a label is
+# the same action as clicking the link: the hint's command (xdg-open) runs
+# with the matched text / OSC 8 URI. mouse.enabled=true keeps the click and
+# vi-mode Enter paths on this same entry (in mouse-reporting TUIs Alacritty
+# only honours them with Shift held, the standard bypass).
+# Defining [[hints.enabled]] replaces the default Ctrl+Shift+O URL hint, so
+# the default URL regex and hyperlinks=true are repeated here; the label
+# alphabet stays the built-in "jfkdls;ahgurieowpq".
+[[hints.enabled]]
+command = "xdg-open"
+hyperlinks = true
+post_processing = true
+persist = false
+mouse.enabled = true
+binding = { key = "F", mode = "Vi|~Alt|~Search" }
+regex = '(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u{0000}-\u{001F}\u{007F}-\u{009F}<>"\s{-}\^⟨⟩`\\]+'
