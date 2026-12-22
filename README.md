@@ -43,6 +43,11 @@ git clone https://github.com/tecfu/.terminal ~/.terminal
 . ~/.terminal/INSTALL.sh
 ```
 
+When Karen's source checkout is present at `~/Documents/GitHub/mise-browser/launch.sh`
+(override with `KAREN_LAUNCH`), `INSTALL.sh` registers it as the desktop's default
+HTTP/HTTPS handler. Shell and terminal link openers keep using generic `xdg-open`,
+so they follow the desktop default instead of hard-coding a browser.
+
 ### Install Nerd Fonts
 
 `INSTALL.sh` copies the bundled JetBrainsMono Nerd Font to `~/.local/share/fonts` and refreshes the font cache automatically on Linux and Mac.

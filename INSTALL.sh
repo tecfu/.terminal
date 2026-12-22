@@ -107,6 +107,49 @@ for i in "${SYMLINKS[@]}"; do
   fi
 done
 
+# Default web browser: when Karen's source checkout is present, register its
+# launcher and make it the desktop's http/https handler. Alacritty hints and
+# pi-vimmode both call the generic xdg-open, so they follow this default rather
+# than hard-coding a browser. Set KAREN_LAUNCH to override the checkout path.
+KAREN_LAUNCH="${KAREN_LAUNCH:-$HOME/Documents/GitHub/mise-browser/launch.sh}"
+if [ -x "$KAREN_LAUNCH" ] && command -v xdg-mime >/dev/null 2>&1; then
+  KAREN_DIR="$(cd "$(dirname "$KAREN_LAUNCH")" && pwd)"
+  DESKTOP_DIR="$HOME/.local/share/applications"
+  mkdir -p "$DESKTOP_DIR"
+  cat > "$DESKTOP_DIR/karen-browser.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Name=Karen Browser
+GenericName=Web Browser
+Comment=Minimalist Keyboard-Driven Web Browser
+Exec=$KAREN_LAUNCH %u
+Icon=$KAREN_DIR/assets/icons/Karen-logo48.png
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+Keywords=web;browser;internet;karen;karen-browser;mise;mise-browser;
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=karen-browser
+EOF
+  command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
+  if command -v xdg-settings >/dev/null 2>&1; then
+    xdg-settings set default-web-browser karen-browser.desktop >/dev/null 2>&1 || true
+  fi
+  xdg-mime default karen-browser.desktop x-scheme-handler/http
+  xdg-mime default karen-browser.desktop x-scheme-handler/https
+  # XFCE resolves `exo-open --launch WebBrowser` through helpers.rc; keep any
+  # other helper choices and update only WebBrowser.
+  if [ -d "$HOME/.config/xfce4" ]; then
+    HELPERS="$HOME/.config/xfce4/helpers.rc"
+    if [ -f "$HELPERS" ] && grep -q '^WebBrowser=' "$HELPERS"; then
+      sed -i 's/^WebBrowser=.*/WebBrowser=karen-browser/' "$HELPERS"
+    else
+      printf '\nWebBrowser=karen-browser\n' >> "$HELPERS"
+    fi
+  fi
+  echo "DEFAULT BROWSER: karen-browser ($KAREN_LAUNCH)"
+fi
+
 if which Xorg &> /dev/null; then
     # Desktop with a browser: enable the URL-opener listener that ssh RemoteForward
     # tunnels point at (remote pi/MCP auth URLs get opened here via BROWSER=pi-open).
